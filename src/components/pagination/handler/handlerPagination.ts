@@ -47,14 +47,28 @@ export const calculatePageNumbers = (currentPage: number, totalPages: number): (
 export const formatPaginationInfo = (data: PaginationData): string => {
   const { count, total_count, current_page, total_pages } = data
   
-  if (!count || count === 0) {
-    return `แสดง 0 รายการ (หน้า ${current_page}/${total_pages})`
-  }
+  if (!count || !total_count) return 'แสดง 0 รายการ'
   
   const startItem = ((current_page - 1) * count) + 1
   const endItem = Math.min(startItem + count - 1, total_count)
   
   return `แสดง ${startItem.toLocaleString()}-${endItem.toLocaleString()} จาก ${total_count.toLocaleString()} รายการ (หน้า ${current_page}/${total_pages})`
+}
+
+export const EMPTY_PAGINATION = { total_count: 0, total_pages: 0, current_page: 0 }
+
+// แปลง response ของ API ให้มี data และ pagination เสมอ (backend ตัด field ที่เป็น 0 ออก)
+export const withPagination = (result: any) => {
+  if (!result.success) return result
+  return {
+    ...result,
+    data: result.data ?? [],
+    pagination: {
+      total_count: result.total_count ?? 0,
+      total_pages: result.total_pages ?? 0,
+      current_page: result.current_page ?? 0
+    }
+  }
 }
 
 export const validatePageNumber = (page: number, totalPages: number): number => {

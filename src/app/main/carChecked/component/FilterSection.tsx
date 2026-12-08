@@ -8,7 +8,6 @@ interface FilterSectionProps {
   onFilterChange: (filters: FilterParams) => void;
   onSearch: () => void;
   onReset: () => void;
-  loading: boolean;
   carOptions: DropdownOption[];
   staffOptions: DropdownOption[];
   showStaffFilter: boolean;
@@ -20,7 +19,7 @@ const STAFF_ROLE_OPTIONS = [
   { value: 'driver', label: 'คนขับ (driver)' },
 ];
 
-export default function FilterSection({ filters, onFilterChange, onSearch, onReset, loading, carOptions, staffOptions, showStaffFilter }: FilterSectionProps) {
+export default function FilterSection({ filters, onFilterChange, onSearch, onReset, carOptions, staffOptions, showStaffFilter }: FilterSectionProps) {
   return (
     <div className="bg-white rounded-2xl shadow-lg border border-gray-100 p-4 sm:p-6 overflow-visible relative z-10">
       <div className="mb-4">
@@ -71,11 +70,10 @@ export default function FilterSection({ filters, onFilterChange, onSearch, onRes
         <div className="flex gap-2 sm:flex-none">
           <button
             onClick={onSearch}
-            disabled={loading}
             className="flex items-center justify-center gap-2 px-5 py-2 bg-gradient-to-r from-red-500 to-red-600 
                      text-white font-bold rounded-lg hover:from-red-600 hover:to-red-700 
                      transform hover:scale-[1.02] active:scale-[0.98] transition-all duration-200 
-                     shadow-lg hover:shadow-xl cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed flex-1 lg:flex-none"
+                     shadow-lg hover:shadow-xl cursor-pointer flex-1 lg:flex-none"
           >
             <span className="material-symbols-outlined text-lg" style={{ fontVariationSettings: "'wght' 700" }}>
               search
@@ -85,9 +83,8 @@ export default function FilterSection({ filters, onFilterChange, onSearch, onRes
           
           <button
             onClick={onReset}
-            disabled={loading}
             className="flex items-center justify-center gap-2 px-4 py-2 bg-gray-100 text-gray-700 
-                     font-bold rounded-lg hover:bg-gray-200 transition-all duration-200 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed flex-1 lg:flex-none"
+                     font-bold rounded-lg hover:bg-gray-200 transition-all duration-200 cursor-pointer flex-1 lg:flex-none"
           >
             <span className="material-symbols-outlined text-lg" style={{ fontVariationSettings: "'wght' 700" }}>
               refresh

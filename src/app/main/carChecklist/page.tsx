@@ -22,31 +22,34 @@ export default function CarChecklistPage() {
   const { currentPage, setCurrentPage, itemsPerPage, handleItemsPerPageChange } = usePagination(5);
   const { addModalOpen, updateModalOpen, selectedItem, openAddModal, closeAddModal, openUpdateModal, closeUpdateModal } = useModals();
   const [roleFilter, setRoleFilter] = useState('');
+  const [appliedRole, setAppliedRole] = useState('');
 
   const handleSearch = () => {
+    setAppliedRole(roleFilter);
     setCurrentPage(1);
     reloadData(0, itemsPerPage, roleFilter || undefined);
   };
 
   const handleClear = () => {
     setRoleFilter('');
+    setAppliedRole('');
     setCurrentPage(1);
     reloadData(0, itemsPerPage);
   };
 
   const handleSuccess = () => {
-    reloadData((currentPage - 1) * itemsPerPage, itemsPerPage, roleFilter || undefined);
+    reloadData((currentPage - 1) * itemsPerPage, itemsPerPage, appliedRole || undefined);
   };
 
   const handlePageChange = (page: number) => {
     setCurrentPage(page);
-    reloadData((page - 1) * itemsPerPage, itemsPerPage, roleFilter || undefined);
+    reloadData((page - 1) * itemsPerPage, itemsPerPage, appliedRole || undefined);
   };
 
   const handleItemsChange = (value: number) => {
     handleItemsPerPageChange(value);
     setCurrentPage(1);
-    reloadData(0, value, roleFilter || undefined);
+    reloadData(0, value, appliedRole || undefined);
   };
 
   const itemsPerPageOptions = handler.createItemsPerPageOptions();

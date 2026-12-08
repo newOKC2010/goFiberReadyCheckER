@@ -7,7 +7,6 @@ export function useCarCheckedData() {
   const [data, setData] = useState<CarCheckedItem[]>([]);
   const [pagination, setPagination] = useState<PaginationResponse>({ total_count: 0, total_pages: 0, current_page: 0 });
   const [loading, setLoading] = useState(true);
-  const [searchLoading, setSearchLoading] = useState(false);
   const [filters, setFilters] = useState<FilterParams>({});
   const [cars, setCars] = useState<CarOption[]>([]);
   const [staff, setStaff] = useState<StaffOption[]>([]);
@@ -70,8 +69,6 @@ export function useCarCheckedData() {
     pagination,
     setPagination,
     loading,
-    searchLoading,
-    setSearchLoading,
     filters,
     setFilters,
     cars,

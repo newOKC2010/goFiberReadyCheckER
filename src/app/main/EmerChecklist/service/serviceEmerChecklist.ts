@@ -1,5 +1,6 @@
 import { API_BASE_URL, API_ENDPOINTS } from '@/global/globalApi';
 import { AuthToken } from '@/global/globalAuth';
+import { withPagination } from '@/components/pagination/handler/handlerPagination';
 import { EmerChecklistItem, PaginationResponse } from '@/app/main/EmerChecklist/utils/types';
 
 async function fetchWithAuth(url: string, options?: RequestInit) {
@@ -19,17 +20,7 @@ export async function getEmerChecklistData(offset?: number, limit?: number): Pro
   const url = `${API_BASE_URL}${API_ENDPOINTS.EMERGENCY_LIST.VIEWS}${params.toString() ? `?${params.toString()}` : ''}`;
   const result = await fetchWithAuth(url);
 
-  if (result.success && result.total_count !== undefined) {
-    return {
-      ...result,
-      pagination: {
-        total_count: result.total_count,
-        total_pages: result.total_pages,
-        current_page: result.current_page
-      }
-    };
-  }
-  return result;
+  return withPagination(result);
 }
 
 export async function addEmerChecklist(name: string, description?: string, itemType?: string, trueLabel?: string, falseLabel?: string): Promise<{ success: boolean; message: string }> {

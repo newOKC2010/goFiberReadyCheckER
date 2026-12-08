@@ -1,5 +1,6 @@
 'use client';
 
+import { useState } from 'react';
 import PageHeader from '@/app/main/carChecked/component/PageHeader';
 import FilterSection from '@/app/main/carChecked/component/FilterSection';
 import TableSection from '@/app/main/carChecked/component/TableSection';
@@ -15,11 +16,14 @@ import { usePagination } from '@/app/main/carChecked/hooks/usePagination';
 import { useModals } from '@/app/main/carChecked/hooks/useModals';
 import { usePrintEffect } from '@/app/main/carChecked/hooks/usePrintEffect';
 import { handleSearch, handleReset } from '@/app/main/carChecked/utils/searchHandlers';
+import { FilterParams } from '@/app/main/carChecked/utils/types';
 
 export default function CarCheckedPage() {
-  const { data, setData, pagination, setPagination, loading, searchLoading, setSearchLoading, filters, setFilters, cars, staff, checklists, userRole, reloadData, reloadDropdownData } = useCarCheckedData();
+  const { data, setData, pagination, setPagination, loading, filters, setFilters, cars, staff, checklists, userRole, reloadData, reloadDropdownData } = useCarCheckedData();
   const { currentPage, setCurrentPage, itemsPerPage, handleItemsPerPageChange } = usePagination(5);
   const { viewModalOpen, addModalOpen, updateModalOpen, deleteModalOpen, selectedItem, deleteItem, updateData, printItem, printLoading, setPrintLoading, openViewModal, closeViewModal, openAddModal, closeAddModal, openUpdateModal, closeUpdateModal, openDeleteModal, closeDeleteModal, openPrint, setPrintItem, refreshSelectedItem } = useModals();
+
+  const [applied, setApplied] = useState<FilterParams>({});
 
   usePrintEffect(printItem, setPrintLoading, setPrintItem);
 
@@ -29,7 +33,7 @@ export default function CarCheckedPage() {
 
   const handleUpdateSuccess = async () => {
     // Reload data จาก backend เพื่ออัพเดท table
-    await reloadData({ ...filters, offset: (currentPage - 1) * itemsPerPage, limit: itemsPerPage });
+    await reloadData({ ...applied, offset: (currentPage - 1) * itemsPerPage, limit: itemsPerPage });
     // Refresh selectedItem เพื่อให้เห็นข้อมูลใหม่ใน modal ทันที
     await refreshSelectedItem();
   };
@@ -40,26 +44,27 @@ export default function CarCheckedPage() {
   };
 
   const handleAddSuccess = () => {
-    reloadData({ ...filters, offset: (currentPage - 1) * itemsPerPage, limit: itemsPerPage });
+    reloadData({ ...applied, offset: (currentPage - 1) * itemsPerPage, limit: itemsPerPage });
   };
 
   const handleDeleteSuccess = () => {
-    reloadData({ ...filters, offset: (currentPage - 1) * itemsPerPage, limit: itemsPerPage });
+    reloadData({ ...applied, offset: (currentPage - 1) * itemsPerPage, limit: itemsPerPage });
   };
 
   const handlePageChange = (page: number) => {
     setCurrentPage(page);
-    reloadData({ ...filters, offset: (page - 1) * itemsPerPage, limit: itemsPerPage });
+    reloadData({ ...applied, offset: (page - 1) * itemsPerPage, limit: itemsPerPage });
   };
 
   const handleItemsChange = (value: number) => {
     handleItemsPerPageChange(value);
     setCurrentPage(1);
-    reloadData({ ...filters, offset: 0, limit: value });
+    reloadData({ ...applied, offset: 0, limit: value });
   };
 
-  const onSearch = () => handleSearch({ ...filters, offset: 0, limit: itemsPerPage }, setSearchLoading, setData, setPagination, setCurrentPage);
-  const onReset = () => handleReset(setFilters, setSearchLoading, setData, setPagination, setCurrentPage);
+  const setters = { setData, setPagination, setCurrentPage };
+  const onSearch = async () => { if (await handleSearch({ ...filters, offset: 0, limit: itemsPerPage }, setters)) setApplied(filters); };
+  const onReset = () => { setApplied({}); handleReset(itemsPerPage, setFilters, setters); };
 
   const { carOptions, staffOptions, itemsPerPageOptions } = handler.createDropdownOptions(cars, staff);
 
@@ -99,7 +104,6 @@ export default function CarCheckedPage() {
             onFilterChange={setFilters}
             onSearch={onSearch}
             onReset={onReset}
-            loading={searchLoading}
             carOptions={carOptions}
             staffOptions={staffOptions}
             showStaffFilter={handler.isAdminOrSuperAdmin(userRole)}
@@ -107,7 +111,7 @@ export default function CarCheckedPage() {
           
           <TableSection
             data={data}
-            loading={searchLoading || loading}
+            loading={loading}
             totalCount={pagination.total_count}
             itemsPerPage={itemsPerPage}
             currentPage={currentPage}

@@ -1,11 +1,18 @@
 'use client'
 
+import { useEffect } from 'react'
 import { PaginationProps } from '@/components/pagination/handler/handlerPagination'
 import PaginationControls from '@/components/pagination/component/controlPagiantion'
 import PaginationInfo from '@/components/pagination/component/infoPagiantion'
 
 export default function Pagination({ paginationData, onPageChange, loading }: PaginationProps) {
   const { total_pages, current_page } = paginationData
+  const lastPage = Math.max(total_pages, 1)
+
+  // หน้าปัจจุบันเกินจำนวนหน้าจริง (เช่น ลบรายการสุดท้ายของหน้า) ให้ถอยกลับหน้าสุดท้าย
+  useEffect(() => {
+    if (!loading && current_page > lastPage) onPageChange(lastPage)
+  }, [loading, current_page, lastPage])
 
   if (total_pages <= 1) {
     return (

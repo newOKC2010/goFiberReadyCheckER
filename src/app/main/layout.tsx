@@ -40,7 +40,8 @@ export default function MainLayout({ children }: { children: React.ReactNode }) 
     verify();
   }, [pathname, router]);
 
-  if (loading) {
+  // Loading เต็มจอเฉพาะครั้งแรก — ตอนเปลี่ยนหน้าให้ sidebar อยู่ต่อเพื่อเก็บ state เมนูที่เปิดไว้
+  if (loading && !user) {
     return (
       <div className="fixed inset-0 bg-white flex items-center justify-center">
         <Loading />
@@ -53,7 +54,13 @@ export default function MainLayout({ children }: { children: React.ReactNode }) 
       <Sidebar user={user} />
       <main className="flex-1 overflow-auto bg-gray-50 lg:ml-0">
         <div className="lg:hidden h-16" /> {/* Spacer for mobile button */}
-        {children}
+        {loading ? (
+          <div className="flex items-center justify-center h-full">
+            <Loading />
+          </div>
+        ) : (
+          children
+        )}
       </main>
     </div>
   );

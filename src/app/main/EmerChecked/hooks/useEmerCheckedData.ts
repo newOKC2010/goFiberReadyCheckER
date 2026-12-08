@@ -8,7 +8,6 @@ export function useEmerCheckedData() {
   const [data, setData] = useState<EmerCheckedItem[]>([]);
   const [pagination, setPagination] = useState<PaginationResponse>({ total_count: 0, total_pages: 0, current_page: 0 });
   const [loading, setLoading] = useState(true);
-  const [searchLoading, setSearchLoading] = useState(false);
   const [filters, setFilters] = useState<FilterParams>({});
   const [emergencies, setEmergencies] = useState<EmerOption[]>([]);
   const [checklists, setChecklists] = useState<EmerChecklistItem[]>([]);
@@ -45,5 +44,5 @@ export function useEmerCheckedData() {
     setChecklists(checklistData);
   };
 
-  return { data, setData, pagination, setPagination, loading, searchLoading, setSearchLoading, filters, setFilters, emergencies, checklists, staff, userRole, reloadData, reloadDropdownData };
+  return { data, setData, pagination, setPagination, loading, filters, setFilters, emergencies, checklists, staff, userRole, reloadData, reloadDropdownData };
 }

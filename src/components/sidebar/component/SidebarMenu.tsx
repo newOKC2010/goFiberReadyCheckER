@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 
 interface MenuItem {
   name: string;
@@ -26,6 +26,14 @@ export default function SidebarMenu({ menus, currentPath, onMenuClick }: Sidebar
     menus.filter((m) => isChildActive(m.children)).map((m) => m.name)
   );
 
+  // เมนูที่มีหน้าที่เปิดอยู่ ให้เปิดค้างไว้เสมอ (กรณีกด back/forward หรือเปลี่ยนหน้าด้วยวิธีอื่น)
+  useEffect(() => {
+    const activeName = menus.find((m) => isChildActive(m.children))?.name;
+    if (activeName) {
+      setOpenMenus((prev) => (prev.includes(activeName) ? prev : [...prev, activeName]));
+    }
+  }, [currentPath, menus]);
+
   const toggleMenu = (name: string) => {
     setOpenMenus((prev) =>
       prev.includes(name) ? prev.filter((n) => n !== name) : [...prev, name]
@@ -43,12 +51,8 @@ export default function SidebarMenu({ menus, currentPath, onMenuClick }: Sidebar
           <div key={menu.path || menu.name}>
             <button
               onClick={() => {
-                if (hasChildren) {
-                  toggleMenu(menu.name);
-                  // navigate ไปยัง child แรกเมื่อคลิก parent
-                  const firstChild = menu.children?.find(c => c.path);
-                  if (firstChild?.path && !isChildActive(menu.children)) onMenuClick(firstChild.path);
-                } else if (menu.path) onMenuClick(menu.path);
+                if (hasChildren) toggleMenu(menu.name);
+                else if (menu.path) onMenuClick(menu.path);
               }}
               className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl font-bold transition-all duration-200 cursor-pointer
                 ${isActive(menu.path) || childActive

@@ -1,5 +1,6 @@
 import { API_BASE_URL, API_ENDPOINTS } from '@/global/globalApi';
 import { AuthToken } from '@/global/globalAuth';
+import { withPagination } from '@/components/pagination/handler/handlerPagination';
 import { ChecklistItem, PaginationResponse } from '@/app/main/carChecklist/utils/types';
 
 async function fetchWithAuth(url: string, options?: RequestInit) {
@@ -23,18 +24,7 @@ export async function getChecklistData(offset?: number, limit?: number, role?: s
   const url = `${API_BASE_URL}${API_ENDPOINTS.CHECKLIST.VIEWS}${params.toString() ? `?${params.toString()}` : ''}`;
   const result = await fetchWithAuth(url);
   
-  if (result.success && result.total_count !== undefined) {
-    return {
-      ...result,
-      pagination: {
-        total_count: result.total_count,
-        total_pages: result.total_pages,
-        current_page: result.current_page
-      }
-    };
-  }
-  
-  return result;
+  return withPagination(result);
 }
 
 export async function addChecklist(name: string, role: string): Promise<{ success: boolean; message: string; checklist_id?: number }> {

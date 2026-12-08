@@ -1,5 +1,6 @@
 'use client';
 
+import { useState } from 'react';
 import PageHeader from '@/app/main/ParcelChecked/component/PageHeader';
 import FilterSection from '@/app/main/ParcelChecked/component/FilterSection';
 import TableSection from '@/app/main/ParcelChecked/component/TableSection';
@@ -14,31 +15,35 @@ import { usePagination } from '@/app/main/ParcelChecked/hooks/usePagination';
 import { useModals } from '@/app/main/ParcelChecked/hooks/useModals';
 import { usePrintEffect } from '@/app/main/ParcelChecked/hooks/usePrintEffect';
 import { handleSearch, handleReset } from '@/app/main/ParcelChecked/utils/searchHandlers';
+import { FilterParams } from '@/app/main/ParcelChecked/utils/types';
 import * as handler from '@/app/main/ParcelChecked/handler/handlerParcelChecked';
 
 export default function ParcelCheckedPage() {
-  const { data, setData, pagination, setPagination, loading, searchLoading, setSearchLoading, filters, setFilters, emergencies, checklists, staff, userRole, reloadData, reloadDropdownData } = useParcelCheckedData();
+  const { data, setData, pagination, setPagination, loading, filters, setFilters, emergencies, checklists, staff, userRole, reloadData, reloadDropdownData } = useParcelCheckedData();
   const { currentPage, setCurrentPage, itemsPerPage, handleItemsPerPageChange } = usePagination(5);
   const { viewModalOpen, addModalOpen, updateModalOpen, deleteModalOpen, selectedItem, deleteItem, updateData, printItem, printLoading, setPrintLoading, openViewModal, closeViewModal, openAddModal, closeAddModal, openUpdateModal, closeUpdateModal, openDeleteModal, closeDeleteModal, openPrint, setPrintItem, refreshSelectedItem } = useModals();
+
+  const [applied, setApplied] = useState<FilterParams>({});
 
   usePrintEffect(printItem, setPrintLoading, setPrintItem);
 
   const handleEditItem = (parcelCheckedId: number, checklistItem: any) => openUpdateModal(parcelCheckedId, checklistItem);
 
   const handleUpdateSuccess = async () => {
-    await reloadData({ ...filters, offset: (currentPage - 1) * itemsPerPage, limit: itemsPerPage });
+    await reloadData({ ...applied, offset: (currentPage - 1) * itemsPerPage, limit: itemsPerPage });
     await refreshSelectedItem();
   };
 
   const handleOpenAddModal = async () => { await reloadDropdownData(); openAddModal(); };
-  const handleAddSuccess = () => reloadData({ ...filters, offset: (currentPage - 1) * itemsPerPage, limit: itemsPerPage });
-  const handleDeleteSuccess = () => reloadData({ ...filters, offset: (currentPage - 1) * itemsPerPage, limit: itemsPerPage });
+  const handleAddSuccess = () => reloadData({ ...applied, offset: (currentPage - 1) * itemsPerPage, limit: itemsPerPage });
+  const handleDeleteSuccess = () => reloadData({ ...applied, offset: (currentPage - 1) * itemsPerPage, limit: itemsPerPage });
 
-  const handlePageChange = (page: number) => { setCurrentPage(page); reloadData({ ...filters, offset: (page - 1) * itemsPerPage, limit: itemsPerPage }); };
-  const handleItemsChange = (value: number) => { handleItemsPerPageChange(value); setCurrentPage(1); reloadData({ ...filters, offset: 0, limit: value }); };
+  const handlePageChange = (page: number) => { setCurrentPage(page); reloadData({ ...applied, offset: (page - 1) * itemsPerPage, limit: itemsPerPage }); };
+  const handleItemsChange = (value: number) => { handleItemsPerPageChange(value); setCurrentPage(1); reloadData({ ...applied, offset: 0, limit: value }); };
 
-  const onSearch = () => handleSearch({ ...filters, offset: 0, limit: itemsPerPage }, setSearchLoading, setData, setPagination, setCurrentPage);
-  const onReset = () => handleReset(setFilters, setSearchLoading, setData, setPagination, setCurrentPage);
+  const setters = { setData, setPagination, setCurrentPage };
+  const onSearch = async () => { if (await handleSearch({ ...filters, offset: 0, limit: itemsPerPage }, setters)) setApplied(filters); };
+  const onReset = () => { setApplied({}); handleReset(itemsPerPage, setFilters, setters); };
 
   const { emerOptions, staffOptions, itemsPerPageOptions } = handler.createDropdownOptions(emergencies, staff);
 
@@ -55,12 +60,12 @@ export default function ParcelCheckedPage() {
 
           <FilterSection
             filters={filters} onFilterChange={setFilters} onSearch={onSearch} onReset={onReset}
-            loading={searchLoading} emerOptions={emerOptions} staffOptions={staffOptions}
+            emerOptions={emerOptions} staffOptions={staffOptions}
             showStaffFilter={handler.isAdminOrSuperAdmin(userRole)}
           />
 
           <TableSection
-            data={data} loading={searchLoading || loading} totalCount={pagination.total_count}
+            data={data} loading={loading} totalCount={pagination.total_count}
             itemsPerPage={itemsPerPage} currentPage={currentPage} totalPages={pagination.total_pages}
             itemsPerPageOptions={itemsPerPageOptions} showStaffColumn={handler.isAdminOrSuperAdmin(userRole)}
             showDeleteButton={handler.isAdminOrSuperAdmin(userRole)} showPrintButton={handler.isAdminOrSuperAdmin(userRole)}

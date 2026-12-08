@@ -1,5 +1,6 @@
 import { API_BASE_URL, API_ENDPOINTS } from '@/global/globalApi';
 import { AuthToken } from '@/global/globalAuth';
+import { withPagination } from '@/components/pagination/handler/handlerPagination';
 import { EmerCheckedItem, EmerOption, StaffOption, FilterParams, PaginationResponse } from '@/app/main/EmerChecked/utils/types';
 
 async function fetchWithAuth(url: string) {
@@ -19,10 +20,7 @@ export async function getEmerCheckedData(filters: FilterParams): Promise<{ succe
 
   const result = await fetchWithAuth(`${API_BASE_URL}${API_ENDPOINTS.EMERGENCY_CHECKED.VIEWS}?${params.toString()}`);
 
-  if (result.success && result.total_count !== undefined) {
-    return { ...result, pagination: { total_count: result.total_count, total_pages: result.total_pages, current_page: result.current_page } };
-  }
-  return result;
+  return withPagination(result);
 }
 
 export async function getEmerList(): Promise<{ success: boolean; data: EmerOption[] }> {
