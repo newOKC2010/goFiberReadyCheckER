@@ -17,7 +17,7 @@ type EmergencyListResponse struct {
 type ViewsEmergencyListResponse struct {
 	Success     bool                    `json:"success"`
 	Message     string                  `json:"message"`
-	Data        []EmergencyListResponse `json:"data,omitempty"`
+	Data        []EmergencyListResponse `json:"data"`
 	TotalCount  int                     `json:"total_count,omitempty"`
 	TotalPages  int                     `json:"total_pages,omitempty"`
 	CurrentPage int                     `json:"current_page,omitempty"`

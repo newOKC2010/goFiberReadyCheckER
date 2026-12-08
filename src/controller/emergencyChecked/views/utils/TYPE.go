@@ -34,7 +34,7 @@ type EmergencyCheckedResponse struct {
 type ViewEmergencyCheckedResponse struct {
 	Success     bool                       `json:"success"`
 	Message     string                     `json:"message"`
-	Data        []EmergencyCheckedResponse `json:"data,omitempty"`
+	Data        []EmergencyCheckedResponse `json:"data"`
 	TotalCount  int                        `json:"total_count,omitempty"`
 	TotalPages  int                        `json:"total_pages,omitempty"`
 	CurrentPage int                        `json:"current_page,omitempty"`

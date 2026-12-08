@@ -55,7 +55,7 @@ func ViewCarChecked(db *bun.DB) fiber.Handler {
 			})
 		}
 
-		if len(data) == 0 {
+		if len(data) == 0 && filters.ID != "" {
 			return c.Status(404).JSON(viewsUtils.ViewCarCheckedResponse{
 				Success: false,
 				Message: "ไม่พบข้อมูล",

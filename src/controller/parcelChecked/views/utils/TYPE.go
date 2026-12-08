@@ -34,7 +34,7 @@ type ParcelCheckedResponse struct {
 type ViewParcelCheckedResponse struct {
 	Success     bool                    `json:"success"`
 	Message     string                  `json:"message"`
-	Data        []ParcelCheckedResponse `json:"data,omitempty"`
+	Data        []ParcelCheckedResponse `json:"data"`
 	TotalCount  int                     `json:"total_count,omitempty"`
 	TotalPages  int                     `json:"total_pages,omitempty"`
 	CurrentPage int                     `json:"current_page,omitempty"`

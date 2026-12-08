@@ -17,7 +17,7 @@ type ParcelListResponse struct {
 type ViewsParcelListResponse struct {
 	Success     bool                 `json:"success"`
 	Message     string               `json:"message"`
-	Data        []ParcelListResponse `json:"data,omitempty"`
+	Data        []ParcelListResponse `json:"data"`
 	TotalCount  int                  `json:"total_count,omitempty"`
 	TotalPages  int                  `json:"total_pages,omitempty"`
 	CurrentPage int                  `json:"current_page,omitempty"`

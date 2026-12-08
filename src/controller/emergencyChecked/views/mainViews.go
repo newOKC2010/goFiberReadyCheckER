@@ -45,7 +45,7 @@ func ViewEmergencyChecked(db *bun.DB) fiber.Handler {
 			return c.Status(500).JSON(viewsUtils.ViewEmergencyCheckedResponse{Success: false, Message: "ดึงข้อมูลไม่สำเร็จ"})
 		}
 
-		if len(data) == 0 {
+		if len(data) == 0 && filters.ID != "" {
 			return c.Status(404).JSON(viewsUtils.ViewEmergencyCheckedResponse{Success: false, Message: "ไม่พบข้อมูล"})
 		}
 

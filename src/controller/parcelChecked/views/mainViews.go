@@ -40,7 +40,7 @@ func ViewParcelChecked(db *bun.DB) fiber.Handler {
 		if err != nil {
 			return c.Status(500).JSON(viewsUtils.ViewParcelCheckedResponse{Success: false, Message: "ดึงข้อมูลไม่สำเร็จ"})
 		}
-		if len(data) == 0 {
+		if len(data) == 0 && filters.ID != "" {
 			return c.Status(404).JSON(viewsUtils.ViewParcelCheckedResponse{Success: false, Message: "ไม่พบข้อมูล"})
 		}
 

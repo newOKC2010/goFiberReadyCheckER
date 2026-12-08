@@ -20,10 +20,6 @@ func ViewsParcels(db *bun.DB) fiber.Handler {
 		if err != nil {
 			return c.Status(500).JSON(viewsUtils.ViewsParcelResponse{Success: false, Message: "ดึงข้อมูลไม่สำเร็จ"})
 		}
-		if totalCount == 0 {
-			return c.Status(200).JSON(viewsUtils.ViewsParcelResponse{Success: false, Message: "ไม่พบข้อมูลพัสดุ"})
-		}
-
 		data := make([]viewsUtils.ParcelResponse, len(items))
 		for i, p := range items {
 			data[i] = viewsUtils.ParcelResponse{ID: p.ID, Name: p.Name, Active: p.Active, CreatedAt: p.CreatedAt, UpdatedAt: p.UpdatedAt}
